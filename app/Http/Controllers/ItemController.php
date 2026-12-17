@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Item;
@@ -7,30 +6,55 @@ use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-    // TODO: implement the five REST actions per the README contract.
-
     public function index()
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        return response()->json(['data' => Item::all()], 200);
     }
 
     public function store(Request $request)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $data = $request->validate([
+            'name'  => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'sometimes|integer|min:0',
+        ]);
+
+        return response()->json(Item::create($data), 201);
     }
 
-    public function show(string $id)
+    public function show($id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::find($id);
+        if (!$item) {
+            return response()->json(['message' => 'Not found'], 404);
+        }
+        return response()->json($item, 200);
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::find($id);
+        if (!$item) {
+            return response()->json(['message' => 'Not found'], 404);
+        }
+
+        $data = $request->validate([
+            'name'  => 'sometimes|required|string',
+            'price' => 'sometimes|required|numeric|min:0',
+            'stock' => 'sometimes|integer|min:0',
+        ]);
+
+        $item->update($data);
+        return response()->json($item, 200);
     }
 
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::find($id);
+        if (!$item) {
+            return response()->json(['message' => 'Not found'], 404);
+        }
+        $item->delete();
+        return response()->json(['message' => 'Deleted'], 200);
     }
 }
